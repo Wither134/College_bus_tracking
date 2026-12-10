@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Bus Tracking and Notification System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-icon"><i class="fa-solid fa-bus"></i></span>
+            <span>College Bus Tracking System</span>
+        </a>
+        <nav class="nav-links">
+            <a href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="#login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+            <a href="#about"><i class="fa-solid fa-circle-info"></i> About</a>
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width: 1200px; margin: 14px auto 0; padding: 0 20px;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category in ['danger','success','warning','info'] else 'info' }}">
+                        <i class="fa-solid fa-circle-info"></i> {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>College Bus Tracking and Notification System</h1>
+            <p>Track your college bus in real time from anywhere.</p>
+            <a href="#login" class="btn-yellow">
+                Get Started <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <section class="section" id="login">
+        <h2 class="section-title">Choose Your Login</h2>
+        <div class="portal-grid">
+
+            <div class="portal-card">
+                <div class="portal-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h3>Student Login</h3>
+                <p>Track your assigned college bus.</p>
+                <a href="{{ url_for('login', role='student') }}" class="btn-navy">
+                    Login as Student
+                </a>
+            </div>
+
+            <div class="portal-card">
+                <div class="portal-icon">
+                    <i class="fa-solid fa-gear"></i>
+                </div>
+                <h3>Admin Login</h3>
+                <p>Manage buses, routes and students.</p>
+                <a href="{{ url_for('login', role='admin') }}" class="btn-navy">
+                    Login as Admin
+                </a>
+            </div>
+
+            <div class="portal-card">
+                <div class="portal-icon">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <h3>Driver Login</h3>
+                <p>Share your live bus location.</p>
+                <a href="{{ url_for('login', role='driver') }}" class="btn-navy">
+                    Login as Driver
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-inner">
+            <div class="about-badge">
+                <span class="circle-icon"><i class="fa-solid fa-bus"></i></span>
+                <h2>About Our System</h2>
+            </div>
+            <p>
+                This system helps students track college buses, drivers share live locations,
+                and administrators manage transportation efficiently with instant trip alerts
+                and route visibility.
+            </p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2026 College Bus Tracking System | Smart Campus, Smart Transport</p>
+    </footer>
+
+</body>
+</html>

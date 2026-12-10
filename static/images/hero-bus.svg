@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A90D9"/>
+      <stop offset="55%" stop-color="#87C3F0"/>
+      <stop offset="100%" stop-color="#D7EEFF"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4B5563"/>
+      <stop offset="100%" stop-color="#2D3748"/>
+    </linearGradient>
+    <linearGradient id="busBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD43B"/>
+      <stop offset="100%" stop-color="#F59F00"/>
+    </linearGradient>
+    <linearGradient id="leftShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#071E38" stop-opacity="0.88"/>
+      <stop offset="52%" stop-color="#0B3158" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0B3158" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="1440" height="520" fill="url(#sky)"/>
+  <!-- Soft clouds -->
+  <g fill="#FFFFFF" opacity="0.85">
+    <ellipse cx="920" cy="85" rx="70" ry="26"/>
+    <ellipse cx="965" cy="75" rx="50" ry="24"/>
+    <ellipse cx="1220" cy="110" rx="85" ry="28"/>
+    <ellipse cx="1275" cy="98" rx="55" ry="24"/>
+  </g>
+
+  <!-- Distant Campus Building on right -->
+  <g transform="translate(860, 145)">
+    <rect x="0" y="50" width="460" height="175" fill="#C97B63" rx="4"/>
+    <rect x="160" y="15" width="140" height="210" fill="#B5654E" rx="4"/>
+    <polygon points="150,15 230,-25 310,15" fill="#0B3158"/>
+    <rect x="0" y="42" width="460" height="12" fill="#E5E7EB"/>
+    <!-- Windows -->
+    <g fill="#D8ECFF" opacity="0.9">
+      <rect x="25" y="75" width="32" height="42" rx="3"/><rect x="75" y="75" width="32" height="42" rx="3"/><rect x="125" y="75" width="24" height="42" rx="3"/>
+      <rect x="25" y="135" width="32" height="42" rx="3"/><rect x="75" y="135" width="32" height="42" rx="3"/><rect x="125" y="135" width="24" height="42" rx="3"/>
+      <rect x="182" y="42" width="36" height="46" rx="3"/><rect x="242" y="42" width="36" height="46" rx="3"/>
+      <rect x="182" y="108" width="36" height="46" rx="3"/><rect x="242" y="108" width="36" height="46" rx="3"/>
+      <rect x="320" y="75" width="32" height="42" rx="3"/><rect x="370" y="75" width="32" height="42" rx="3"/><rect x="418" y="75" width="28" height="42" rx="3"/>
+      <rect x="320" y="135" width="32" height="42" rx="3"/><rect x="370" y="135" width="32" height="42" rx="3"/><rect x="418" y="135" width="28" height="42" rx="3"/>
+    </g>
+    <rect x="206" y="170" width="48" height="55" fill="#0B3158" rx="4"/>
+  </g>
+
+  <!-- Green Campus Lawn & Trees -->
+  <rect x="0" y="340" width="1440" height="60" fill="#4C9A4A"/>
+  <g>
+    <circle cx="110" cy="240" r="85" fill="#2D6A3E"/>
+    <circle cx="210" cy="250" r="75" fill="#3A7D44"/>
+    <circle cx="670" cy="265" r="65" fill="#2D6A3E"/>
+    <circle cx="760" cy="255" r="78" fill="#3A7D44"/>
+    <circle cx="1360" cy="250" r="85" fill="#2D6A3E"/>
+  </g>
+
+  <!-- Perspective Campus Road -->
+  <polygon points="0,390 1440,360 1440,520 0,520" fill="url(#road)"/>
+  <!-- Sidewalk curb -->
+  <polygon points="0,382 1440,352 1440,362 0,392" fill="#CBD5E1"/>
+  <!-- Road dashed center line -->
+  <g stroke="#FBBF24" stroke-width="6" stroke-dasharray="36 28" opacity="0.9">
+    <line x1="60" y1="470" x2="1420" y2="415"/>
+  </g>
+
+  <!-- Yellow College Bus (modern 3/4 view on the right) -->
+  <g transform="translate(810, 175)">
+    <!-- Shadow -->
+    <ellipse cx="265" cy="238" rx="255" ry="22" fill="#0F172A" opacity="0.38"/>
+    <!-- Main Bus Body -->
+    <path d="M22,55 Q22,22 58,22 L465,22 Q505,22 515,62 L528,165 Q530,192 505,195 L22,195 Q8,195 8,175 Z" fill="url(#busBody)" stroke="#D97706" stroke-width="2"/>
+    <!-- Roof highlight -->
+    <path d="M58,24 L465,24 Q492,24 502,42 L38,42 Q44,24 58,24 Z" fill="#FFE066" opacity="0.7"/>
+    <!-- Navy stripe -->
+    <rect x="12" y="138" width="510" height="14" fill="#0B3158"/>
+    <!-- Side Windows -->
+    <g fill="#1E3A5F" stroke="#0B3158" stroke-width="3">
+      <rect x="35" y="54" width="66" height="62" rx="6"/>
+      <rect x="112" y="54" width="66" height="62" rx="6"/>
+      <rect x="189" y="54" width="66" height="62" rx="6"/>
+      <rect x="266" y="54" width="66" height="62" rx="6"/>
+      <rect x="343" y="54" width="66" height="62" rx="6"/>
+    </g>
+    <!-- Window sky reflections -->
+    <g fill="#60A5FA" opacity="0.35">
+      <polygon points="40,58 75,58 55,112 40,112"/>
+      <polygon points="117,58 152,58 132,112 117,112"/>
+      <polygon points="194,58 229,58 209,112 194,112"/>
+      <polygon points="271,58 306,58 286,112 271,112"/>
+      <polygon points="348,58 383,58 363,112 348,112"/>
+    </g>
+    <!-- Front Windshield -->
+    <path d="M424,48 L492,48 Q504,48 508,72 L516,120 L424,120 Z" fill="#1E3A5F" stroke="#0B3158" stroke-width="3"/>
+    <polygon points="432,54 475,54 448,114 432,114" fill="#93C5FD" opacity="0.35"/>
+    <!-- Destination LED sign -->
+    <rect x="428" y="29" width="68" height="14" rx="3" fill="#0F172A"/>
+    <text x="462" y="39" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#FFC928" text-anchor="middle">CAMPUS</text>
+    <!-- Headlights & Grille -->
+    <rect x="445" y="160" width="52" height="18" rx="4" fill="#1F2937"/>
+    <circle cx="430" cy="168" r="9" fill="#FEF08A" stroke="#F59E0B" stroke-width="2"/>
+    <circle cx="510" cy="168" r="8" fill="#FEF08A" stroke="#F59E0B" stroke-width="2"/>
+    <!-- Wheels -->
+    <g>
+      <circle cx="125" cy="196" r="36" fill="#111827"/>
+      <circle cx="125" cy="196" r="20" fill="#9CA3AF"/>
+      <circle cx="125" cy="196" r="8" fill="#374151"/>
+      <circle cx="405" cy="196" r="36" fill="#111827"/>
+      <circle cx="405" cy="196" r="20" fill="#9CA3AF"/>
+      <circle cx="405" cy="196" r="8" fill="#374151"/>
+    </g>
+  </g>
+
+  <!-- Left gradient overlay for crisp white hero text contrast -->
+  <rect width="1440" height="520" fill="url(#leftShade)"/>
+</svg>
+

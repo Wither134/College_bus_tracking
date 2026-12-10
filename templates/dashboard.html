@@ -1,0 +1,38 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>College Bus Tracking System</h1>
+    </header>
+
+    <section class="hero">
+
+        <h2>Welcome, {{ username }}!</h2>
+
+        <h3>{{ role|title }} Dashboard</h3>
+
+        {% if role == "admin" %}
+            <p>Manage buses, routes, students and drivers.</p>
+        {% elif role == "student" %}
+            <p>View your assigned bus and track its location.</p>
+        {% elif role == "driver" %}
+            <p>Manage your trip and share your bus location.</p>
+        {% endif %}
+
+        <a href="/logout" class="main-button">Logout</a>
+
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="csky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2B72C9"/>
+      <stop offset="60%" stop-color="#7AB8F5"/>
+      <stop offset="100%" stop-color="#D7EEFF"/>
+    </linearGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5CB85C"/>
+      <stop offset="100%" stop-color="#3C8D40"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="800" fill="url(#csky)"/>
+  <!-- Clouds -->
+  <g fill="#FFFFFF" opacity="0.85">
+    <ellipse cx="260" cy="120" rx="110" ry="34"/>
+    <ellipse cx="330" cy="105" rx="75" ry="30"/>
+    <ellipse cx="1100" cy="145" rx="125" ry="38"/>
+    <ellipse cx="1180" cy="130" rx="80" ry="32"/>
+  </g>
+  <!-- University Building -->
+  <g transform="translate(220, 270)">
+    <rect x="0" y="60" width="1000" height="260" fill="#C97B63" rx="6"/>
+    <rect x="360" y="15" width="280" height="305" fill="#B5654E" rx="6"/>
+    <polygon points="340,15 500,-45 660,15" fill="#0B3158"/>
+    <rect x="0" y="52" width="1000" height="14" fill="#E2E8F0"/>
+    <g fill="#E0F2FE" opacity="0.9">
+      <rect x="45" y="90" width="44" height="58" rx="4"/><rect x="115" y="90" width="44" height="58" rx="4"/><rect x="185" y="90" width="44" height="58" rx="4"/><rect x="255" y="90" width="44" height="58" rx="4"/>
+      <rect x="45" y="180" width="44" height="58" rx="4"/><rect x="115" y="180" width="44" height="58" rx="4"/><rect x="185" y="180" width="44" height="58" rx="4"/><rect x="255" y="180" width="44" height="58" rx="4"/>
+      <rect x="700" y="90" width="44" height="58" rx="4"/><rect x="770" y="90" width="44" height="58" rx="4"/><rect x="840" y="90" width="44" height="58" rx="4"/><rect x="910" y="90" width="44" height="58" rx="4"/>
+      <rect x="700" y="180" width="44" height="58" rx="4"/><rect x="770" y="180" width="44" height="58" rx="4"/><rect x="840" y="180" width="44" height="58" rx="4"/><rect x="910" y="180" width="44" height="58" rx="4"/>
+      <rect x="405" y="55" width="50" height="65" rx="4"/><rect x="475" y="55" width="50" height="65" rx="4"/><rect x="545" y="55" width="50" height="65" rx="4"/>
+      <rect x="405" y="150" width="50" height="65" rx="4"/><rect x="475" y="150" width="50" height="65" rx="4"/><rect x="545" y="150" width="50" height="65" rx="4"/>
+    </g>
+    <rect x="462" y="245" width="76" height="75" fill="#0B3158" rx="5"/>
+  </g>
+  <!-- Lawn & Trees -->
+  <rect x="0" y="575" width="1440" height="225" fill="url(#lawn)"/>
+  <polygon points="560,575 880,575 1020,800 420,800" fill="#CBD5E1"/>
+  <g>
+    <circle cx="120" cy="480" r="110" fill="#2D6A3E"/>
+    <circle cx="240" cy="500" r="85" fill="#3A7D44"/>
+    <circle cx="1220" cy="500" r="95" fill="#3A7D44"/>
+    <circle cx="1340" cy="470" r="115" fill="#2D6A3E"/>
+  </g>
+</svg>
+

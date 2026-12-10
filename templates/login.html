@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ role|title }} Login - College Bus Tracking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-icon"><i class="fa-solid fa-bus"></i></span>
+            <span>College Bus Tracking System</span>
+        </a>
+        <nav class="nav-links">
+            <a href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="{{ url_for('home') }}#about"><i class="fa-solid fa-circle-info"></i> About</a>
+        </nav>
+    </header>
+
+    <main class="login-page-bg">
+        <div class="login-box">
+            <div class="login-box-header">
+                {% if role == 'student' %}
+                    <i class="fa-solid fa-graduation-cap"></i>
+                {% elif role == 'admin' %}
+                    <i class="fa-solid fa-gear"></i>
+                {% else %}
+                    <i class="fa-solid fa-user-tie"></i>
+                {% endif %}
+                <h2>{{ role|title }} Login</h2>
+            </div>
+
+            {% if error_message %}
+                <div class="alert alert-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i> {{ error_message }}
+                </div>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['danger','success','warning','info'] else 'danger' }}">
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login', role=role) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="input-group">
+                    <i class="fa-solid fa-user icon-left"></i>
+                    <input type="text" name="username" placeholder="Enter Username" required autocomplete="username">
+                </div>
+
+                <div class="input-group">
+                    <i class="fa-solid fa-lock icon-left"></i>
+                    <input type="password" id="passwordField" name="password" placeholder="Enter Password" required autocomplete="current-password">
+                    <button type="button" class="toggle-password" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-navy login-submit">
+                    Login
+                </button>
+            </form>
+
+            <a href="{{ url_for('home') }}" class="back-home-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const toggleBtn = document.getElementById("togglePasswordBtn");
+        const pwdInput = document.getElementById("passwordField");
+        if (toggleBtn && pwdInput) {
+            toggleBtn.addEventListener("click", () => {
+                const isHidden = pwdInput.type === "password";
+                pwdInput.type = isHidden ? "text" : "password";
+                toggleBtn.innerHTML = isHidden
+                    ? '<i class="fa-solid fa-eye-slash"></i>'
+                    : '<i class="fa-solid fa-eye"></i>';
+            });
+        }
+    </script>
+
+</body>
+</html>

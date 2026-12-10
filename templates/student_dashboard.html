@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Student Dashboard - College Bus Tracking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <button class="menu-toggle" id="sidebarToggle" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-icon"><i class="fa-solid fa-bus"></i></span>
+                <span>College Bus Tracking System</span>
+            </a>
+        </div>
+        <div class="topbar-right">
+            <span class="user-pill">Welcome, {{ student.full_name or student.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    <div class="dash-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar-nav">
+                <button class="sidebar-link active" data-tab="overview">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </button>
+                <button class="sidebar-link" data-tab="track">
+                    <i class="fa-solid fa-location-dot"></i> Track Bus
+                </button>
+                <button class="sidebar-link" data-tab="notifications">
+                    <i class="fa-solid fa-bell"></i> Notifications
+                    <span class="sidebar-badge" id="sidebarUnreadBadge" {% if unread_count == 0 %}style="display:none;"{% endif %}>{{ unread_count }}</span>
+                </button>
+                <button class="sidebar-link" data-tab="profile">
+                    <i class="fa-solid fa-user"></i> My Profile
+                </button>
+            </nav>
+            <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </aside>
+
+        <main class="dash-main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['danger','success','warning','info'] else 'info' }}">
+                            <i class="fa-solid fa-circle-info"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="dash-header">
+                <div>
+                    <h1 class="dash-title"><i class="fa-solid fa-graduation-cap"></i> Student Dashboard</h1>
+                    <p class="dash-subtitle">Welcome back, {{ student.full_name or student.username }}! Monitor your assigned bus in real time.</p>
+                </div>
+                <span class="badge {{ 'badge-active' if active_trip else 'badge-available' }}" id="tripLiveBadge">
+                    <i class="fa-solid fa-circle"></i>
+                    {{ 'Trip Active' if active_trip else (assignment.bus_status if assignment else 'Unassigned') }}
+                </span>
+            </div>
+
+            <!-- OVERVIEW TAB -->
+            <section class="tab-section active" id="tab-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon navy"><i class="fa-solid fa-bus"></i></div>
+                        <div>
+                            <div class="stat-label">Your Bus</div>
+                            <div class="stat-value">
+                                {% if assignment %}Bus No. {{ assignment.bus_number }}{% else %}Not Assigned{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon yellow"><i class="fa-solid fa-route"></i></div>
+                        <div>
+                            <div class="stat-label">Route</div>
+                            <div class="stat-value">
+                                {{ assignment.route_name if assignment and assignment.route_name else 'N/A' }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="fa-solid fa-clock"></i></div>
+                        <div>
+                            <div class="stat-label">Next Arrival</div>
+                            <div class="stat-value" id="etaValue">
+                                {% if not assignment %}N/A{% elif active_trip %}On Route{% else %}{{ assignment.estimated_duration_min or 30 }} min route{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-map-location-dot"></i> Live Bus Location</h2>
+                            <span id="locationSourceBadge" class="badge badge-warning" style="display:none;">Demonstration Data</span>
+                        </div>
+                        <div id="studentOverviewMap" class="map-box"></div>
+                        <p id="studentMapCaption" class="dash-subtitle" style="margin-top:10px;">
+                            {% if assignment %}Loading bus coordinates...{% else %}No bus assigned yet. Please contact the transport admin.{% endif %}
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-bell"></i> Recent Notifications</h2>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('notifications')">View All &rarr;</button>
+                        </div>
+                        <div class="notif-list" id="overviewNotifList">
+                            {% if notifications %}
+                                {% for n in notifications[:4] %}
+                                    <div class="notif-item {{ 'unread' if not n.is_read else '' }}">
+                                        <div class="notif-icon"><i class="fa-solid fa-bell"></i></div>
+                                        <div class="notif-content">
+                                            <div class="notif-title">{{ n.title }}</div>
+                                            <div class="notif-msg">{{ n.message }}</div>
+                                            <div class="notif-time">{{ n.created_at }}</div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="fa-regular fa-bell-slash"></i>
+                                    <p>No notifications yet.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TRACK BUS TAB -->
+            <section class="tab-section" id="tab-track">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-location-crosshairs"></i> Full Route &amp; Live Tracking</h2>
+                        <button type="button" class="btn btn-primary btn-sm" id="refreshStudentMapBtn">
+                            <i class="fa-solid fa-rotate"></i> Refresh Now
+                        </button>
+                    </div>
+                    <div id="studentFullMap" class="map-box" style="height:430px;"></div>
+                    {% if assignment %}
+                        <div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:20px; font-size:0.92rem;">
+                            <div><strong>Bus:</strong> {{ assignment.bus_number }}</div>
+                            <div><strong>Driver:</strong> {{ assignment.driver_name or 'Unassigned' }} ({{ assignment.driver_phone or 'N/A' }})</div>
+                            <div><strong>Your Stop:</strong> {{ assignment.stop_name or 'Not specified' }}</div>
+                            <div><strong>Route:</strong> {{ assignment.start_point }} &rarr; {{ assignment.end_point }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- NOTIFICATIONS TAB -->
+            <section class="tab-section" id="tab-notifications">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-bell"></i> All Notifications</h2>
+                        <button type="button" class="btn btn-primary btn-sm" id="markAllReadBtn">
+                            <i class="fa-solid fa-check-double"></i> Mark All as Read
+                        </button>
+                    </div>
+                    <div class="notif-list" id="fullNotifList">
+                        {% if notifications %}
+                            {% for n in notifications %}
+                                <div class="notif-item {{ 'unread' if not n.is_read else '' }}" data-notif-id="{{ n.id }}">
+                                    <div class="notif-icon"><i class="fa-solid fa-bell"></i></div>
+                                    <div class="notif-content">
+                                        <div class="notif-title">{{ n.title }}</div>
+                                        <div class="notif-msg">{{ n.message }}</div>
+                                        <div class="notif-time">{{ n.created_at }}</div>
+                                    </div>
+                                    {% if not n.is_read %}
+                                        <button type="button" class="btn btn-outline btn-sm mark-read-btn" data-id="{{ n.id }}">
+                                            Mark Read
+                                        </button>
+                                    {% else %}
+                                        <span class="badge badge-available">Read</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="empty-state">
+                                <i class="fa-regular fa-bell-slash"></i>
+                                <p>You have no notifications.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFILE TAB -->
+            <section class="tab-section" id="tab-profile">
+                <div class="card" style="max-width:620px;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-id-card"></i> My Profile &amp; Bus Assignment</h2>
+                    </div>
+                    <table>
+                        <tr><th>Username</th><td>{{ student.username }}</td></tr>
+                        <tr><th>Full Name</th><td>{{ student.full_name or 'Not set' }}</td></tr>
+                        <tr><th>Email</th><td>{{ student.email or 'Not set' }}</td></tr>
+                        <tr><th>Phone</th><td>{{ student.phone or 'Not set' }}</td></tr>
+                        <tr><th>Assigned Bus</th><td>{{ assignment.bus_number if assignment else 'Unassigned' }}</td></tr>
+                        <tr><th>Assigned Route</th><td>{{ assignment.route_name if assignment and assignment.route_name else 'Unassigned' }}</td></tr>
+                        <tr><th>Assigned Stop</th><td>{{ assignment.stop_name if assignment and assignment.stop_name else 'Not set' }}</td></tr>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>
+

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Driver Dashboard - College Bus Tracking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <button class="menu-toggle" id="sidebarToggle" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-icon"><i class="fa-solid fa-bus"></i></span>
+                <span>College Bus Tracking System</span>
+            </a>
+        </div>
+        <div class="topbar-right">
+            <span class="user-pill">Welcome, {{ driver.full_name or driver.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    <div class="dash-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <nav class="sidebar-nav">
+                <button class="sidebar-link active" data-tab="overview">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </button>
+                <button class="sidebar-link" data-tab="trips">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Trip History
+                </button>
+                <button class="sidebar-link" data-tab="profile">
+                    <i class="fa-solid fa-user"></i> Profile
+                </button>
+            </nav>
+            <a href="{{ url_for('logout') }}" class="sidebar-link sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </aside>
+
+        <main class="dash-main">
+            <div class="dash-header">
+                <div>
+                    <h1 class="dash-title"><i class="fa-solid fa-steering-wheel fa-solid fa-user-tie"></i> Driver Dashboard</h1>
+                    <p class="dash-subtitle">Welcome, {{ driver.full_name or driver.username }}. Manage your trip and broadcast live GPS location.</p>
+                </div>
+            </div>
+
+            <div id="driverAlertContainer"></div>
+
+            <!-- OVERVIEW TAB -->
+            <section class="tab-section active" id="tab-overview">
+                {% if not assignment %}
+                    <div class="card">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-bus-simple"></i>
+                            <h3>No Bus Assigned</h3>
+                            <p>Please ask the transport administrator to assign a bus to your driver account.</p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="grid-driver">
+                        <div>
+                            <!-- Trip Status Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title"><i class="fa-solid fa-route"></i> Trip Status</h2>
+                                    <span class="badge badge-available">Bus {{ assignment.bus_number }}</span>
+                                </div>
+
+                                <div class="trip-status-box {{ 'active' if active_trip else '' }}" id="tripStatusBox">
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <span class="status-dot {{ 'active' if active_trip else '' }}" id="tripStatusDot"></span>
+                                        <div>
+                                            <div style="font-size:1.25rem; font-weight:700; color:var(--navy);" id="tripStatusText">
+                                                {{ 'Active' if active_trip else 'Not Started' }}
+                                            </div>
+                                            <div class="dash-subtitle">
+                                                Route: {{ assignment.route_name or 'Unassigned' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; gap:8px;">
+                                        <button type="button" class="btn btn-success" id="startTripBtn" {% if active_trip %}style="display:none;"{% endif %}>
+                                            <i class="fa-solid fa-play"></i> Start Trip
+                                        </button>
+                                        <button type="button" class="btn btn-danger" id="endTripBtn" {% if not active_trip %}style="display:none;"{% endif %}>
+                                            <i class="fa-solid fa-stop"></i> End Trip
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div style="font-size:0.9rem; color:var(--text-muted); display:grid; gap:6px;">
+                                    <div><strong>Assigned Bus:</strong> {{ assignment.bus_number }} (Capacity: {{ assignment.capacity }})</div>
+                                    <div><strong>Route Path:</strong> {{ assignment.start_point or '-' }} &rarr; {{ assignment.end_point or '-' }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Share Location Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title"><i class="fa-solid fa-location-dot"></i> Share Your Location</h2>
+                                </div>
+                                <p class="dash-subtitle" style="margin-bottom:14px;">
+                                    Allow browser GPS access to update Bus {{ assignment.bus_number }}'s live position automatically every 10 seconds during an active trip.
+                                </p>
+                                <button type="button" class="btn btn-navy btn-block" id="shareLocationBtn">
+                                    <i class="fa-solid fa-crosshairs"></i> Share Location Now
+                                </button>
+                                <div id="gpsStatusText" class="dash-subtitle" style="margin-top:10px;">
+                                    {% if latest_location %}
+                                        Last recorded: {{ "%.5f"|format(latest_location.latitude) }}, {{ "%.5f"|format(latest_location.longitude) }}
+                                        {% if latest_location.is_demo %}(Demonstration Data){% endif %}
+                                    {% else %}
+                                        GPS not shared yet.
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Current Location Map -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title"><i class="fa-solid fa-map"></i> Current Location</h2>
+                                <span id="driverLocBadge" class="badge {{ 'badge-warning' if latest_location and latest_location.is_demo else 'badge-active' }}">
+                                    {% if latest_location and latest_location.is_demo %}Demo Coordinates{% elif latest_location %}GPS Updated{% else %}Waiting for GPS{% endif %}
+                                </span>
+                            </div>
+                            <div id="driverMap" class="map-box" style="height:390px;"></div>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- TRIP HISTORY TAB -->
+            <section class="tab-section" id="tab-trips">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent Trips</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Trip ID</th>
+                                    <th>Status</th>
+                                    <th>Started At</th>
+                                    <th>Ended At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_trips %}
+                                    {% for t in recent_trips %}
+                                        <tr>
+                                            <td>#{{ t.id }}</td>
+                                            <td><span class="badge {{ 'badge-active' if t.status == 'Active' else 'badge-available' }}">{{ t.status }}</span></td>
+                                            <td>{{ t.started_at }}</td>
+                                            <td>{{ t.ended_at or 'In Progress' }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="4" class="empty-state">No trips recorded yet.</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFILE TAB -->
+            <section class="tab-section" id="tab-profile">
+                <div class="card" style="max-width:600px;">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-id-card"></i> Driver Profile</h2>
+                    </div>
+                    <table>
+                        <tr><th>Username</th><td>{{ driver.username }}</td></tr>
+                        <tr><th>Full Name</th><td>{{ driver.full_name or 'Not set' }}</td></tr>
+                        <tr><th>Email</th><td>{{ driver.email or 'Not set' }}</td></tr>
+                        <tr><th>Phone</th><td>{{ driver.phone or 'Not set' }}</td></tr>
+                        <tr><th>Assigned Bus</th><td>{{ assignment.bus_number if assignment else 'Unassigned' }}</td></tr>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        window.DRIVER_CONFIG = {
+            hasAssignment: {{ 'true' if assignment else 'false' }},
+            busNumber: {{ (assignment.bus_number if assignment else '') | tojson }},
+            tripActive: {{ 'true' if active_trip else 'false' }},
+            stops: {{ stops | tojson }},
+            latestLocation: {{ ({
+                'latitude': latest_location.latitude,
+                'longitude': latest_location.longitude,
+                'is_demo': (latest_location.is_demo == 1)
+            } if latest_location else None) | tojson }}
+        };
+    </script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/driver.js') }}"></script>
+</body>
+</html>
